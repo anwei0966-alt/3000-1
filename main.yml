@@ -99,6 +99,13 @@ jobs:
       run: |
         cd openwrt
         make defconfig
+        grep -q '^CONFIG_KERNEL_DEBUG_INFO=y$' .config || { echo "❌ CONFIG_KERNEL_DEBUG_INFO 未启用"; exit 1; }
+        grep -q '^CONFIG_KERNEL_DEBUG_INFO_BTF=y$' .config || { echo "❌ CONFIG_KERNEL_DEBUG_INFO_BTF 未启用（vmlinux-btf 不会生成）"; exit 1; }
+        grep -q '^CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES=y$' .config || { echo "❌ CONFIG_KERNEL_DEBUG_INFO_BTF_MODULES 未启用"; exit 1; }
+        grep -q '^CONFIG_KERNEL_MODULE_ALLOW_BTF_MISMATCH=y$' .config || { echo "❌ CONFIG_KERNEL_MODULE_ALLOW_BTF_MISMATCH 未启用"; exit 1; }
+        grep -q '^# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set$' .config || { echo "❌ CONFIG_KERNEL_DEBUG_INFO_REDUCED 必须关闭，否则 BTF 会被 defconfig 丢掉"; exit 1; }
+        grep -q '^CONFIG_DWARVES=y$' .config || { echo "❌ 宿主 pahole (CONFIG_DWARVES) 未启用"; exit 1; }
+        echo "✅ vmlinux-btf / 内核 BTF + pahole 配置检查通过"
         make download -j8
         find dl -size -1024c -exec ls -l {} \;
         find dl -size -1024c -exec rm -f {} \;
