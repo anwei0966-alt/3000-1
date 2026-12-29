@@ -106,6 +106,12 @@ jobs:
         grep -q '^# CONFIG_KERNEL_DEBUG_INFO_REDUCED is not set$' .config || { echo "❌ CONFIG_KERNEL_DEBUG_INFO_REDUCED 必须关闭，否则 BTF 会被 defconfig 丢掉"; exit 1; }
         grep -q '^CONFIG_DWARVES=y$' .config || { echo "❌ 宿主 pahole (CONFIG_DWARVES) 未启用"; exit 1; }
         echo "✅ vmlinux-btf / 内核 BTF + pahole 配置检查通过"
+        test -f package/feeds/honk/honk/Makefile || { echo "❌ honk feed 未安装（检查 feeds.conf.default 与 feeds update/install）"; exit 1; }
+        test -f package/feeds/honk/luci-app-honk/Makefile || { echo "❌ luci-app-honk feed 未安装"; exit 1; }
+        for sym in PACKAGE_honk PACKAGE_luci-app-honk PACKAGE_v2ray-geoip PACKAGE_v2ray-geosite KERNEL_DEBUG_INFO_BTF KERNEL_CGROUP_BPF KERNEL_NET_NS KERNEL_FUNCTION_TRACER KERNEL_DYNAMIC_FTRACE; do
+            grep -q "^CONFIG_${sym}=y$" .config || { echo "❌ CONFIG_${sym} 未启用，Honk 无法完整运行"; exit 1; }
+        done
+        echo "✅ Honk 插件与 eBPF/BTF 内核配置检查通过"
         make download -j8
         find dl -size -1024c -exec ls -l {} \;
         find dl -size -1024c -exec rm -f {} \;
